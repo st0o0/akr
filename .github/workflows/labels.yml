@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   labels:
-    uses: st0o0/github-workflows/.github/workflows/labels.yml@main
+    uses: st0o0/github-workflows/.github/workflows/labels.yml@v1.0.0
