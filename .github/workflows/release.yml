@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   release-please:
-    uses: st0o0/github-workflows/.github/workflows/release-please.yml@v1.0.0
+    uses: st0o0/github-workflows/.github/workflows/release-please.yml@910b3216ef0b321eec4af7eca7fd2430f23eaedf # v1.0.0
     permissions:
       contents: write
       pull-requests: write
@@ -36,8 +36,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
 
       - name: Pack
         run: >-
@@ -48,7 +48,7 @@ jobs:
           ${{ matrix.rid == 'any' && '-p:PublishAot=false' || '' }}
           -o ./packages
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: pack-${{ matrix.rid }}
           path: ./packages/*.nupkg
@@ -64,9 +64,9 @@ jobs:
       name: nuget
       url: https://www.nuget.org/packages/Akr
     steps:
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           pattern: pack-*
           merge-multiple: true
@@ -74,7 +74,7 @@ jobs:
 
       - name: Login to NuGet
         id: nuget-login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         with:
           nuget-sources: https://api.nuget.org/v3/index.json
           user: ${{ secrets.NUGET_USER }}
@@ -94,7 +94,7 @@ jobs:
           --skip-duplicate
 
       - name: Attach packages to release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: v${{ needs.release-please.outputs.version }}
           files: ./packages/*.nupkg
