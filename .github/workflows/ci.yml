@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   dotnet:
-    uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@910b3216ef0b321eec4af7eca7fd2430f23eaedf # v1.0.0
+    uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
     with:
       solution-file: akr.slnx
       has-dockerfile: false
@@ -20,4 +20,4 @@ jobs:
       slopwatch: true
 
   commits:
-    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@910b3216ef0b321eec4af7eca7fd2430f23eaedf # v1.0.0
+    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
