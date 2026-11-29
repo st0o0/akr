@@ -79,9 +79,23 @@ jobs:
           nuget-sources: https://api.nuget.org/v3/index.json
           user: ${{ secrets.NUGET_USER }}
 
-      - name: Push to NuGet
+      - name: Push RID packages to NuGet
+        env:
+          VERSION: ${{ needs.release-please.outputs.version }}
+          NUGET_SOURCE: https://api.nuget.org/v3/index.json
+          NUGET_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          for rid in win-x64 linux-x64 osx-arm64 any; do
+            dotnet nuget push "./packages/Akr.${rid}.${VERSION}.nupkg" \
+              --source "$NUGET_SOURCE" \
+              --api-key "$NUGET_KEY" \
+              --skip-duplicate \
+              --timeout 600
+          done
+
+      - name: Push pointer package to NuGet
         run: >-
-          dotnet nuget push ./packages/*.nupkg
+          dotnet nuget push ./packages/Akr.${{ needs.release-please.outputs.version }}.nupkg
           --source https://api.nuget.org/v3/index.json
           --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
           --skip-duplicate
