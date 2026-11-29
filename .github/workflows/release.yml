@@ -85,6 +85,7 @@ jobs:
           --source https://api.nuget.org/v3/index.json
           --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
           --skip-duplicate
+          --timeout 600
 
       - name: Push to GitHub Packages
         run: >-
@@ -92,6 +93,7 @@ jobs:
           --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
           --api-key ${{ github.token }}
           --skip-duplicate
+          --timeout 600
 
       - name: Attach packages to release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
