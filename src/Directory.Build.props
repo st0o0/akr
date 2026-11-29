@@ -11,6 +11,11 @@
         <Version>0.1.0</Version> <!-- x-release-please-version -->
     </PropertyGroup>
 
+    <PropertyGroup>
+        <Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
+        <Verify_SponsorshipExemptionUntil>2027-11</Verify_SponsorshipExemptionUntil>
+    </PropertyGroup>
+
     <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests'))">
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
