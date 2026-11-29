@@ -8,6 +8,11 @@ Akka.NET source from GitHub (latest by default), caches locally, and exposes typ
 config references, stream stages, and more via MCP tools. Hosting-first: always suggests
 `Akka.Hosting` APIs before HOCON config.
 
+## Conventions reference
+
+Base .NET conventions: https://anvil.st0o0.net/llms-full.txt
+Below are akr-specific extensions and overrides. When a rule here conflicts with Anvil, this file wins.
+
 ## Language
 
 All code, specs, docs, and communication in English.
@@ -56,9 +61,8 @@ Managed by release-please; never edit `<Version>` in `src/Directory.Build.props`
 
 ## Conventions
 
-- Central package management: versions only in `src/Directory.Packages.props`; use `dotnet add package`.
-- `TreatWarningsAsErrors` is on. Never add `<NoWarn>` or `#pragma warning disable` to silence warnings.
-- `EnforceCodeStyleInBuild` is on. Follow `.editorconfig`.
+Central package management, `TreatWarningsAsErrors`, `.editorconfig` and Slopwatch rules follow Anvil.
+
+- Versions only in `src/Directory.Packages.props`.
 - Target framework: net10.0.
-- **Slopwatch** runs as a PostToolUse hook on every edit. Zero tolerance for new slop
-  (disabled tests, empty catches, warning suppression, arbitrary delays, CPM bypass).
+- **Slopwatch** runs as a PostToolUse hook on every edit (zero tolerance for new slop).

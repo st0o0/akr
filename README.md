@@ -6,7 +6,7 @@
 
 Akka.NET source intelligence for AI agents. An [MCP](https://modelcontextprotocol.io/) server that gives agents fast, token-efficient access to Akka.NET source code and documentation directly from GitHub - no ILSpy decompilation needed.
 
-Zero config. Resolves latest Akka.NET versions automatically. Supports version pinning and cross-version comparison. Powered by Akka.Streams for parallel source fetching. Distributed as a dotnet tool.
+Zero config. Resolves latest Akka.NET versions automatically. Supports version pinning and cross-version comparison. Powered by Akka.Streams for parallel source fetching. Native AOT compiled for instant startup. Distributed as a dotnet tool.
 
 ## Quick Start
 
@@ -43,7 +43,13 @@ dotnet tool install --global Akr
 
 Then configure your MCP client with `"command": "akr"` directly.
 
-## Tools (37)
+## Tools (38)
+
+### Project Context
+
+| Tool | What it does |
+|------|-------------|
+| `set_project_context` | Point akr at your .NET project for automatic Akka.NET version detection |
 
 ### Source Intelligence
 
@@ -145,15 +151,14 @@ hosting_extensions(filter: "Persistence")
 
 | Repository | Packages |
 |------------|----------|
-| [akkadotnet/akka.net](https://github.com/akkadotnet/akka.net) | Akka, Remote, Cluster, Streams, Persistence, TestKit |
-| [akkadotnet/Akka.Hosting](https://github.com/akkadotnet/Akka.Hosting) | Hosting, Hosting.TestKit, Cluster.Hosting |
-| [akkadotnet/Akka.Management](https://github.com/akkadotnet/Akka.Management) | Management, Discovery.KubernetesApi |
+| [akkadotnet/akka.net](https://github.com/akkadotnet/akka.net) | Akka, Remote, Cluster, Streams, Persistence, Persistence.Query, Coordination, Discovery, TestKit, Hosting, Hosting.TestKit, Cluster.Hosting, Remote.Hosting, Persistence.Hosting, Reminders |
+| [akkadotnet/Akka.Management](https://github.com/akkadotnet/Akka.Management) | Management, Discovery.KubernetesApi, Discovery.AwsApi |
 | [akkadotnet/Akka.Persistence.Sql](https://github.com/akkadotnet/Akka.Persistence.Sql) | Persistence.Sql, Persistence.Sql.Hosting |
 | [akkadotnet/Akka.Persistence.MongoDB](https://github.com/akkadotnet/Akka.Persistence.MongoDB) | Persistence.MongoDb, Persistence.MongoDb.Hosting |
 
 ## How It Works
 
-1. On first tool call, akr fetches the latest release archive from each repo (~44 MB total)
+1. On first tool call, akr fetches the latest release archive from each repo
 2. Archives are extracted atomically to `~/.akr/sources/{repo}/{version}/`
 3. All subsequent calls use the local cache - no network requests
 4. Tools search cached source using regex and text parsing

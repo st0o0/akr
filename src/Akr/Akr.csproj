@@ -21,7 +21,7 @@
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Akka.NET source intelligence for AI agents. 37 MCP tools for type lookup, member signatures, config reference, stream stages, hosting extensions, docs search, version comparison, and more. Zero config - resolves latest Akka.NET source automatically.</Description>
+    <Description>Akka.NET source intelligence for AI agents. 38 MCP tools for type lookup, member signatures, config reference, stream stages, hosting extensions, docs search, version comparison, and more. Zero config - resolves latest Akka.NET source automatically. Native AOT compiled.</Description>
     <PackageTags>mcp;mcp-server;akka-net;akka;dotnet;ai;source-intelligence;code-search;type-lookup</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
