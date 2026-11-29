@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   release-please:
-    uses: st0o0/github-workflows/.github/workflows/release-please.yml@910b3216ef0b321eec4af7eca7fd2430f23eaedf # v1.0.0
+    uses: st0o0/github-workflows/.github/workflows/release-please.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
     permissions:
       contents: write
       pull-requests: write
