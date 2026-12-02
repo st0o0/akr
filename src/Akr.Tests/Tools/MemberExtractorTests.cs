@@ -35,11 +35,11 @@ public sealed class MemberExtractorTests
     {
         var members = TypeTools.Extract(ClassSource, "Props");
 
-        Assert.Contains(new MemberInfo("Property", "Type Type { get; }"), members);
-        Assert.Contains(new MemberInfo("Property", "int Count { get; set; }"), members);
-        Assert.Contains(new MemberInfo("Constructor", "Props(Type type)"), members);
-        Assert.Contains(new MemberInfo("Constructor", "protected Props(Type type, object[] args)"), members);
-        Assert.Contains(new MemberInfo("Method", "static Props Create<T>() where T : ActorBase, new()"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Property, "Type Type { get; }"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Property, "int Count { get; set; }"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Constructor, "Props(Type type)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Constructor, "protected Props(Type type, object[] args)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Method, "static Props Create<T>() where T : ActorBase, new()"), members);
         Assert.DoesNotContain(members, m => m.Signature.Contains("Hidden", StringComparison.Ordinal));
     }
 
@@ -57,9 +57,9 @@ public sealed class MemberExtractorTests
 
         var members = TypeTools.Extract(source, "IActorRef");
 
-        Assert.Contains(new MemberInfo("Property", "ActorPath Path { get; }"), members);
-        Assert.Contains(new MemberInfo("Method", "void Tell(object message, IActorRef sender)"), members);
-        Assert.Contains(new MemberInfo("Method", "Task<T> Ask<T>(object message, TimeSpan? timeout = null)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Property, "ActorPath Path { get; }"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Method, "void Tell(object message, IActorRef sender)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Method, "Task<T> Ask<T>(object message, TimeSpan? timeout = null)"), members);
     }
 
     [Fact]
@@ -75,8 +75,8 @@ public sealed class MemberExtractorTests
 
         var members = TypeTools.Extract(source, "Watcher");
 
-        Assert.Contains(new MemberInfo("Event", "event EventHandler Changed"), members);
-        Assert.Contains(new MemberInfo("Event", "protected event Action<string> Notified"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Event, "event EventHandler Changed"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Event, "protected event Action<string> Notified"), members);
     }
 
     [Fact]
@@ -92,8 +92,8 @@ public sealed class MemberExtractorTests
 
         var members = TypeTools.Extract(source, "Sample");
 
-        Assert.Contains(new MemberInfo("Property", "int Value { get; }"), members);
-        Assert.Contains(new MemberInfo("Method", "string Describe(int x)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Property, "int Value { get; }"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Method, "string Describe(int x)"), members);
     }
 
     [Fact]
@@ -119,8 +119,8 @@ public sealed class MemberExtractorTests
 
         var members = TypeTools.Extract(source, "Sample");
 
-        Assert.Contains(new MemberInfo("Method", "void Configure(string name, int count)"), members);
-        Assert.Contains(new MemberInfo("Property", "int Number { get; set; }"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Method, "void Configure(string name, int count)"), members);
+        Assert.Contains(new MemberInfo(MemberKind.Property, "int Number { get; set; }"), members);
     }
 
     [Fact]

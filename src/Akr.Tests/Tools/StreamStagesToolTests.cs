@@ -54,13 +54,13 @@ public sealed class StreamStagesToolTests
     [Fact]
     public void GraphStage_with_FlowShape_is_Flow()
     {
-        Assert.Contains(Find(), s => s == new StageInfo("Selecter<TIn, TOut>", "Flow"));
+        Assert.Contains(Find(), s => s == new StageInfo("Selecter<TIn, TOut>", StageCategory.Flow));
     }
 
     [Fact]
     public void SimpleLinearGraphStage_is_Flow()
     {
-        Assert.Contains(Find(), s => s == new StageInfo("Buffer<T>", "Flow"));
+        Assert.Contains(Find(), s => s == new StageInfo("Buffer<T>", StageCategory.Flow));
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public sealed class StreamStagesToolTests
     {
         var all = Find();
 
-        Assert.Contains(all, s => s == new StageInfo("Tick<T>", "Source"));
-        Assert.Contains(all, s => s == new StageInfo("ForEach<T>", "Sink"));
+        Assert.Contains(all, s => s == new StageInfo("Tick<T>", StageCategory.Source));
+        Assert.Contains(all, s => s == new StageInfo("ForEach<T>", StageCategory.Sink));
     }
 
     [Fact]
@@ -77,14 +77,14 @@ public sealed class StreamStagesToolTests
     {
         var all = Find();
 
-        Assert.Contains(all, s => s == new StageInfo("Merge<T>", "Fan-In"));
-        Assert.Contains(all, s => s == new StageInfo("Broadcast<T>", "Fan-Out"));
+        Assert.Contains(all, s => s == new StageInfo("Merge<T>", StageCategory.FanIn));
+        Assert.Contains(all, s => s == new StageInfo("Broadcast<T>", StageCategory.FanOut));
     }
 
     [Fact]
     public void Unknown_shape_is_Custom()
     {
-        Assert.Contains(Find(), s => s == new StageInfo("Weird", "Custom"));
+        Assert.Contains(Find(), s => s == new StageInfo("Weird", StageCategory.Custom));
     }
 
     [Fact]
