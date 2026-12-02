@@ -27,5 +27,5 @@ a change (proposal/design/specs/tasks) - `/opsx:apply` to implement - `/opsx:arc
 Slopwatch runs automatically on every edit (PostToolUse hook). If it flags an issue,
 fix the underlying problem - never suppress the warning or disable the check.
 
-After any code change, run `slopwatch analyze` to verify. Use `slopwatch analyze --fail-on warning`
-for strict mode.
+After any code change, run `dotnet slopwatch analyze -d . --fail-on warning` from the repo root to
+verify (strict mode: warnings fail too; the default `--fail-on error` lets warnings pass).

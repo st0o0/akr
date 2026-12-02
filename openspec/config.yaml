@@ -18,3 +18,17 @@ schema: spec-driven
 #       - Always include a "Non-goals" section
 #     tasks:
 #       - Break tasks into chunks of max 2 hours
+
+context: |
+  akr (Akka Reference) - MCP server giving AI agents structured, token-efficient access to Akka.NET source code (type lookups, config references, stream stages) via MCP tools; distributed as a dotnet tool.
+
+  Stack, structure, build and test commands live in AGENTS.md - read it before writing artifacts.
+
+  Conventions: all C# follows Anvil (https://anvil.st0o0.net). The `## Hard rules` section in AGENTS.md is binding for every artifact and every task. Look pages up with the snotra MCP tools (`search_docs`, `read_page`) instead of guessing, and builds on Terp / Terp.Akka (https://terp.noneedconcept.org): use it before hand-rolling hosting, actor registration, backoff or metric timers.
+
+rules:
+  design:
+    - "List the Anvil pages that apply to this change and state how the design follows them; any deviation needs a stated reason."
+  tasks:
+    - "Each implementation chunk starts with reading the Anvil pages for the areas it touches (snotra `read_page`)."
+    - "The validation section includes `dotnet format --verify-no-changes` and the test command from AGENTS.md; no task may modify `.editorconfig` or suppress warnings."

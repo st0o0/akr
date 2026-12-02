@@ -2,7 +2,13 @@
   "mcpServers": {
     "akr": {
       "command": "dotnet",
-      "args": ["run", "--project", "src/Akr/Akr.csproj", "--no-launch-profile"]
+      "args": ["run", "--project", "src/Akr/Akr.csproj", "--no-launch-profile"],
+      "alwaysLoad": true
+    },
+    "snotra": {
+      "command": "snotra",
+      "args": [],
+      "alwaysLoad": true
     }
   }
 }
