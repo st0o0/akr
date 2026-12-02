@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text;
+using Akr.Models;
 using Akr.Scanning;
 using Akr.Source;
 using ModelContextProtocol.Server;
@@ -30,7 +31,7 @@ public sealed class TestKitTools
 
     public string FindTestKitHelpers(IEnumerable<string> roots, string? filter = null)
     {
-        var groups = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var groups = new SortedDictionary<TestKitHelperCategory, SortedSet<string>>();
 
         foreach (var (full, relative) in _fileService.EnumerateFiles(roots, "*.cs"))
         {
@@ -79,7 +80,7 @@ public sealed class TestKitTools
         var sb = new StringBuilder();
         foreach (var (category, methods) in groups)
         {
-            sb.AppendLine($"## {category}");
+            sb.AppendLine($"## {category.ToText()}");
             foreach (var method in methods)
             {
                 sb.AppendLine($"  {method}");
@@ -91,17 +92,17 @@ public sealed class TestKitTools
         return sb.ToString();
     }
 
-    private static string CategorizeHelper(string method) => method switch
+    private static TestKitHelperCategory CategorizeHelper(string method) => method switch
     {
-        _ when method.StartsWith("Expect", StringComparison.Ordinal) => "Expect (message assertions)",
-        _ when method.StartsWith("Assert", StringComparison.Ordinal) => "Assert",
-        _ when method.StartsWith("Await", StringComparison.Ordinal) => "Await (polling and waiting)",
+        _ when method.StartsWith("Expect", StringComparison.Ordinal) => TestKitHelperCategory.Expect,
+        _ when method.StartsWith("Assert", StringComparison.Ordinal) => TestKitHelperCategory.Assert,
+        _ when method.StartsWith("Await", StringComparison.Ordinal) => TestKitHelperCategory.Await,
         _ when method.StartsWith("Within", StringComparison.Ordinal)
-            || method.StartsWith("Intercept", StringComparison.Ordinal) => "Timing and interception",
+            || method.StartsWith("Intercept", StringComparison.Ordinal) => TestKitHelperCategory.TimingAndInterception,
         _ when method.StartsWith("Create", StringComparison.Ordinal)
-            || method.StartsWith("Child", StringComparison.Ordinal) => "Creation",
+            || method.StartsWith("Child", StringComparison.Ordinal) => TestKitHelperCategory.Creation,
         _ when method.StartsWith("Watch", StringComparison.Ordinal)
-            || method.StartsWith("Unwatch", StringComparison.Ordinal) => "Death watch",
-        _ => "Other"
+            || method.StartsWith("Unwatch", StringComparison.Ordinal) => TestKitHelperCategory.DeathWatch,
+        _ => TestKitHelperCategory.Other
     };
 }

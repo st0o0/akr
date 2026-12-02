@@ -3,22 +3,25 @@ using System.Text;
 using Akr.Models;
 using Akr.Scanning;
 using Akr.Source;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 
 namespace Akr.Tools;
 
 [McpServerToolType]
-public sealed class VersionTools
+public sealed partial class VersionTools
 {
     private readonly FileService _fileService;
     private readonly DocsIndex _docsIndex;
     private readonly SourcePipeline _sourcePipeline;
+    private readonly ILogger<VersionTools> _logger;
 
-    public VersionTools(FileService fileService, DocsIndex docsIndex, SourcePipeline sourcePipeline)
+    public VersionTools(FileService fileService, DocsIndex docsIndex, SourcePipeline sourcePipeline, ILogger<VersionTools> logger)
     {
         _fileService = fileService;
         _docsIndex = docsIndex;
         _sourcePipeline = sourcePipeline;
+        _logger = logger;
     }
 
     [McpServerTool(Name = "source_diff"), Description("Compare a type's source code or config between two Akka.NET versions. Returns a unified diff.")]
@@ -100,8 +103,9 @@ public sealed class VersionTools
                 }
             }
         }
-        catch (SourceFetchException)
+        catch (SourceFetchException ex)
         {
+            Log.DocumentationSourceUnavailable(_logger, ex, ex.Message);
             sb.AppendLine("## Documentation");
             sb.AppendLine();
             sb.AppendLine("Documentation source unavailable.");
@@ -346,5 +350,11 @@ public sealed class VersionTools
         }
 
         return content[..maxChars] + "\n[truncated]";
+    }
+
+    private static partial class Log
+    {
+        [LoggerMessage(Level = LogLevel.Warning, Message = "Documentation source unavailable: {Error}")]
+        public static partial void DocumentationSourceUnavailable(ILogger logger, Exception ex, string error);
     }
 }

@@ -1,7 +1,3 @@
-using System.IO.Abstractions;
-using Akka.Hosting;
-using Akr.Scanning;
-using Akr.Source;
 using Akr.Tools;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,36 +9,6 @@ public sealed class McpSetup : ISetup<IServiceCollection>
 {
     public void Setup(IServiceCollection services, SetupContext context)
     {
-        services.AddSingleton<IFileSystem>(new FileSystem());
-        services.AddSingleton<FileService>();
-        services.AddSingleton<SourceSearcher>();
-        services.AddSingleton<TypeScanner>();
-        services.AddSingleton<HoconScanner>();
-        services.AddSingleton<DocsIndex>();
-        services.AddSingleton(TimeProvider.System);
-
-        services.Configure<AkrOptions>(AkrOptions.BindFromEnvironment());
-
-        services.AddSingleton<ProjectScanner>();
-
-        services.AddAkka("akr", (builder, _) => { });
-
-        services.AddSingleton<SourceCache>();
-        services.AddSingleton<VersionResolver>();
-        services.AddSingleton<SourcePipeline>();
-
-        services.AddHttpClient<SourceFetcher>(client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd($"akr/{VersionInfo.Version}");
-            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-        });
-
-        services.AddHttpClient<VersionResolver>(client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd($"akr/{VersionInfo.Version}");
-            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-        });
-
         services
             .AddMcpServer(options =>
             {

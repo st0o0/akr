@@ -30,7 +30,7 @@ public sealed partial class TypeScanner
             var ns = NamespacePattern().Match(content) is { Success: true } m ? m.Groups[1].Value : "";
             foreach (Match d in DeclPattern().Matches(content))
             {
-                list.Add(new TypeDecl(d.Groups[2].Value, d.Groups[1].Value, ns, ParseBases(d.Groups[3].Value), source, d.Index));
+                list.Add(new TypeDecl(d.Groups[2].Value, TypeKindMapping.FromText(d.Groups[1].Value), ns, ParseBases(d.Groups[3].Value), source, d.Index));
             }
         }
 

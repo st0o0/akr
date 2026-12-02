@@ -30,8 +30,6 @@ public sealed partial class StreamTools
         return OutputLimit.Truncate(Format(FindStages(roots, filter), filter));
     }
 
-    public static readonly IReadOnlyList<string> Categories = ["Source", "Flow", "Sink", "Fan-In", "Fan-Out", "Custom"];
-
     [GeneratedRegex(@"\bclass\s+(?<name>\w+)\s*(?<generics><[^>\r\n]*>)?\s*:\s*(?<bases>[^\r\n{]+)", RegexOptions.NonBacktracking)]
     private static partial Regex ClassPattern();
 
@@ -66,11 +64,11 @@ public sealed partial class StreamTools
         {
             query = query.Where(s =>
                 s.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                s.Category.Contains(filter, StringComparison.OrdinalIgnoreCase));
+                s.Category.ToText().Contains(filter, StringComparison.OrdinalIgnoreCase));
         }
 
         return query
-            .OrderBy(s => CategoryIndex(s.Category))
+            .OrderBy(s => s.Category)
             .ThenBy(s => s.Name, StringComparer.Ordinal)
             .ToList();
     }
@@ -89,26 +87,26 @@ public sealed partial class StreamTools
         }
     }
 
-    public static string Classify(string bases)
+    public static StageCategory Classify(string bases)
     {
         if (bases.Contains("FanInShape", StringComparison.Ordinal))
         {
-            return "Fan-In";
+            return StageCategory.FanIn;
         }
 
         if (bases.Contains("FanOutShape", StringComparison.Ordinal))
         {
-            return "Fan-Out";
+            return StageCategory.FanOut;
         }
 
         if (bases.Contains("SourceShape<", StringComparison.Ordinal))
         {
-            return "Source";
+            return StageCategory.Source;
         }
 
         if (bases.Contains("SinkShape<", StringComparison.Ordinal))
         {
-            return "Sink";
+            return StageCategory.Sink;
         }
 
         if (bases.Contains("FlowShape<", StringComparison.Ordinal) ||
@@ -116,10 +114,10 @@ public sealed partial class StreamTools
             bases.Contains("PushStage<", StringComparison.Ordinal) ||
             bases.Contains("PushPullStage<", StringComparison.Ordinal))
         {
-            return "Flow";
+            return StageCategory.Flow;
         }
 
-        return "Custom";
+        return StageCategory.Custom;
     }
 
     public static string Format(IReadOnlyList<StageInfo> stages, string? filter)
@@ -134,7 +132,7 @@ public sealed partial class StreamTools
         var sb = new StringBuilder();
         foreach (var group in stages.GroupBy(s => s.Category))
         {
-            sb.AppendLine($"{group.Key}:");
+            sb.AppendLine($"{group.Key.ToText()}:");
             foreach (var stage in group)
             {
                 sb.AppendLine($"  {stage.Name}");
@@ -146,18 +144,6 @@ public sealed partial class StreamTools
         return sb.ToString();
     }
 
-    private static int CategoryIndex(string category)
-    {
-        for (var i = 0; i < Categories.Count; i++)
-        {
-            if (Categories[i] == category)
-            {
-                return i;
-            }
-        }
-
-        return Categories.Count;
-    }
 
     private const string NoSource = "No Akka.NET source available.";
     private static readonly string[] _attributeBases = ["IAttribute"];

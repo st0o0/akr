@@ -335,10 +335,6 @@ public sealed partial class TypeTools
         return count;
     }
 
-    public const string PropertyKind = "Property";
-    public const string MethodKind = "Method";
-    public const string ConstructorKind = "Constructor";
-    public const string EventKind = "Event";
     private const int MaxSignatureLines = 25;
 
     [GeneratedRegex(@"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|unsafe|new|file)\s+)*(?:record\s+)?(class|struct|interface|record)\s+(\w+)", RegexOptions.Multiline | RegexOptions.NonBacktracking)]
@@ -411,7 +407,7 @@ public sealed partial class TypeTools
                 if (decl.Success && !(typeName is null && targetUsed) && (typeName is null || decl.Groups[2].Value == typeName))
                 {
                     targetDepth = depth + 1;
-                    inInterface = decl.Groups[1].Value == "interface";
+                    inInterface = TypeKindMapping.FromText(decl.Groups[1].Value) == TypeKind.Interface;
                     activeName = decl.Groups[2].Value;
                     targetUsed = true;
                     bodyOpened = false;
@@ -467,10 +463,10 @@ public sealed partial class TypeTools
     {
         var list = members.ToList();
         var sb = new StringBuilder();
-        AppendGroup(sb, "Properties", list, PropertyKind);
-        AppendGroup(sb, "Methods", list, MethodKind);
-        AppendGroup(sb, "Constructors", list, ConstructorKind);
-        AppendGroup(sb, "Events", list, EventKind);
+        AppendGroup(sb, "Properties", list, MemberKind.Property);
+        AppendGroup(sb, "Methods", list, MemberKind.Method);
+        AppendGroup(sb, "Constructors", list, MemberKind.Constructor);
+        AppendGroup(sb, "Events", list, MemberKind.Event);
         return sb.ToString().TrimEnd();
     }
 
@@ -500,7 +496,7 @@ public sealed partial class TypeTools
         return bases.Length == 0 ? name : $"{name} : {bases}";
     }
 
-    private static void AppendGroup(StringBuilder sb, string title, List<MemberInfo> members, string kind)
+    private static void AppendGroup(StringBuilder sb, string title, List<MemberInfo> members, MemberKind kind)
     {
         var group = members.Where(m => m.Kind == kind).Select(m => m.Signature).Distinct().ToList();
         if (group.Count == 0)
@@ -549,7 +545,7 @@ public sealed partial class TypeTools
 
         if (EventPattern().IsMatch(head))
         {
-            return new MemberInfo(EventKind, head);
+            return new MemberInfo(MemberKind.Event, head);
         }
 
         if (!hasParen)
@@ -558,10 +554,10 @@ public sealed partial class TypeTools
             {
                 var inline = InlineAccessors().Match(text[idx..]);
                 var accessors = inline.Success ? Normalize(inline.Value) : inferAccessors();
-                return new MemberInfo(PropertyKind, $"{head} {accessors}");
+                return new MemberInfo(MemberKind.Property, $"{head} {accessors}");
             }
 
-            return term == "=>" ? new MemberInfo(PropertyKind, $"{head} {{ get; }}") : null;
+            return term == "=>" ? new MemberInfo(MemberKind.Property, $"{head} {{ get; }}") : null;
         }
 
         var open = head.IndexOf('(');
@@ -578,10 +574,10 @@ public sealed partial class TypeTools
                 return null;
             }
 
-            return new MemberInfo(ConstructorKind, ConstructorInitializer().Replace(head, ")"));
+            return new MemberInfo(MemberKind.Constructor, ConstructorInitializer().Replace(head, ")"));
         }
 
-        return new MemberInfo(MethodKind, head);
+        return new MemberInfo(MemberKind.Method, head);
     }
 
     private static string InferAccessors(string[] lines, int start, int targetDepth)
@@ -747,7 +743,7 @@ public sealed partial class TypeTools
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine($"{name} ({decls[0].Kind}) - {decls[0].Source.Path}");
+        sb.AppendLine($"{name} ({decls[0].Kind.ToText()}) - {decls[0].Source.Path}");
         sb.AppendLine();
         sb.AppendLine("Ancestors:");
         var before = sb.Length;
@@ -775,7 +771,7 @@ public sealed partial class TypeTools
         {
             var baseName = TypeScanner.BaseName(b);
             var found = all.Where(t => t.Name == baseName).ToList();
-            var info = found.Count > 0 ? $" ({found[0].Kind}) - {found[0].Source.Path}" : " (external)";
+            var info = found.Count > 0 ? $" ({found[0].Kind.ToText()}) - {found[0].Source.Path}" : " (external)";
             sb.AppendLine($"{new string(' ', depth * 2)}-> {b}{info}");
             if (found.Count > 0 && visited.Add(baseName))
             {
@@ -793,7 +789,7 @@ public sealed partial class TypeTools
 
         foreach (var child in children)
         {
-            sb.AppendLine($"{new string(' ', depth * 2)}<- {child.Name} ({child.Kind}) - {child.Source.Path}");
+            sb.AppendLine($"{new string(' ', depth * 2)}<- {child.Name} ({child.Kind.ToText()}) - {child.Source.Path}");
             if (visited.Add(child.Name))
             {
                 AppendDescendants(sb, all, child.Name, depth + 1, visited);
@@ -807,14 +803,14 @@ public sealed partial class TypeTools
         var all = _scanner.ScanTypes(roots);
 
         var direct = all
-            .Where(t => t.Kind != "interface" && t.Name != name && t.Bases.Any(b => TypeScanner.BaseName(b) == name))
+            .Where(t => t.Kind != TypeKind.Interface && t.Name != name && t.Bases.Any(b => TypeScanner.BaseName(b) == name))
             .GroupBy(t => t.Name)
             .Select(g => g.First())
             .ToList();
         var directNames = direct.Select(t => t.Name).ToHashSet();
 
         var indirect = all
-            .Where(t => t.Kind != "interface" && !directNames.Contains(t.Name) && t.Bases.Any(b => directNames.Contains(TypeScanner.BaseName(b))))
+            .Where(t => t.Kind != TypeKind.Interface && !directNames.Contains(t.Name) && t.Bases.Any(b => directNames.Contains(TypeScanner.BaseName(b))))
             .GroupBy(t => t.Name)
             .Select(g => g.First())
             .ToList();
@@ -832,7 +828,7 @@ public sealed partial class TypeTools
             sb.AppendLine("Direct:");
             foreach (var t in direct)
             {
-                sb.AppendLine($"  {t.Name} ({t.Kind}) - {t.Source.Path}");
+                sb.AppendLine($"  {t.Name} ({t.Kind.ToText()}) - {t.Source.Path}");
             }
         }
 
@@ -847,7 +843,7 @@ public sealed partial class TypeTools
             foreach (var t in indirect)
             {
                 var via = t.Bases.Select(TypeScanner.BaseName).First(directNames.Contains);
-                sb.AppendLine($"  {t.Name} ({t.Kind}) via {via} - {t.Source.Path}");
+                sb.AppendLine($"  {t.Name} ({t.Kind.ToText()}) via {via} - {t.Source.Path}");
             }
         }
 
@@ -1061,9 +1057,9 @@ public sealed partial class TypeTools
                     current = decl.Groups[2].Value;
                 }
 
-                var kind = StrategyOverride().IsMatch(line) ? "override"
-                    : StrategyDefault().IsMatch(line) ? "default"
-                    : StrategyCtor().IsMatch(line) ? "usage"
+                SupervisionKind? kind = StrategyOverride().IsMatch(line) ? SupervisionKind.Override
+                    : StrategyDefault().IsMatch(line) ? SupervisionKind.Default
+                    : StrategyCtor().IsMatch(line) ? SupervisionKind.Usage
                     : null;
                 if (kind is null)
                 {
@@ -1074,7 +1070,7 @@ public sealed partial class TypeTools
                 var text = string.Join('\n', lines[i..(end + 1)]);
                 var strategy = StrategyCtor().Match(text) is { Success: true } sm ? sm.Groups[1].Value : "(unspecified)";
                 var directives = DirectivePattern().Matches(text).Select(m => m.Groups[1].Value).Distinct().ToList();
-                results.Add(new SupervisionInfo(current, kind, strategy, directives, relative, i + 1));
+                results.Add(new SupervisionInfo(current, kind.Value, strategy, directives, relative, i + 1));
                 i = end;
             }
         }
@@ -1087,7 +1083,7 @@ public sealed partial class TypeTools
         var all = FindSupervision(roots);
         var isDefault = string.IsNullOrWhiteSpace(filter) || filter.Equals("default", StringComparison.OrdinalIgnoreCase);
         List<SupervisionInfo> selected = isDefault
-            ? [.. all.Where(s => s.Kind == "default")]
+            ? [.. all.Where(s => s.Kind == SupervisionKind.Default)]
             : [.. all.Where(s => s.Type == TypeScanner.BaseName(filter!))];
 
         if (selected.Count == 0)
@@ -1102,7 +1098,7 @@ public sealed partial class TypeTools
         foreach (var s in selected)
         {
             var directives = s.Directives.Count == 0 ? "(none)" : string.Join(", ", s.Directives);
-            sb.AppendLine($"  {s.Type} [{s.Kind}] {s.Strategy}");
+            sb.AppendLine($"  {s.Type} [{s.Kind.ToText()}] {s.Strategy}");
             sb.AppendLine($"    Directives: {directives}");
             sb.AppendLine($"    {s.File}:{s.Line}");
         }

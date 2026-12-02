@@ -1,3 +1,3 @@
 namespace Akr.Models;
 
-public sealed record MemberInfo(string Kind, string Signature);
+public sealed record MemberInfo(MemberKind Kind, string Signature);
