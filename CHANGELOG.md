@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/st0o0/akr/compare/v0.1.1...v0.1.2) (2026-12-12)
+
+
+### Refactoring
+
+* model kinds as enums, split mcp setup and drop the IL2104 suppression ([ef0245f](https://github.com/st0o0/akr/commit/ef0245f542e3f9d784051e0c67c65a710a3a0b63))
+
 ## [0.1.1](https://github.com/st0o0/akr/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
