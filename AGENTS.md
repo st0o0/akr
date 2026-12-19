@@ -78,6 +78,9 @@ src/
   `GitHubClient` handles fetching/caching, tools call it directly.
 - **Hosting-first.** Tools and responses always prefer `Akka.Hosting` APIs over HOCON.
   HOCON is the fallback, not the default.
+- **No Terp.Akka.** `AkkaSetup` implements `ISetup<IServiceCollection>` and calls `AddAkka` directly instead of
+  deriving from `ActorSystemSetup`: Terp.Akka pulls in Akka.Cluster.Sharding, whose trim warnings (IL2104) fail the
+  native AOT publish. This is the one deliberate exception to the Terp hard rule above.
 - **Token-efficient.** Return signatures and summaries by default, full source on demand.
 - **Latest-by-default.** No config needed - server resolves latest Akka versions automatically.
 - **Distributed as dotnet tool.** `dotnet tool install --global Akr`. Explicit MCP tool
@@ -98,8 +101,6 @@ Tests are xUnit v3 on Microsoft.Testing.Platform. Run the whole solution with
 ```powershell
 dotnet run --project src/Akr.Tests/Akr.Tests.csproj
 ```
-
-**NSubstitute** for mocking plain interfaces. **Verify** for snapshot testing.
 
 ## Versioning
 

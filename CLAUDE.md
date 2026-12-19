@@ -13,7 +13,7 @@ a change (proposal/design/specs/tasks) - `/opsx:apply` to implement - `/opsx:arc
 
 - C# coding: `dotnet-skills:csharp-coding-standards`, `dotnet-skills:csharp-type-design-performance`
 - Roslyn: `dotnet-skills:roslyn-incremental-generator-specialist` (agent)
-- Testing: `dotnet-skills:snapshot-testing`, `dotnet-skills:testcontainers`
+- Testing: `dotnet-skills:testcontainers`
 - Project structure: `dotnet-skills:project-structure`, `dotnet-skills:package-management`
 - DI / Config: `dotnet-skills:microsoft-extensions-dependency-injection`, `dotnet-skills:microsoft-extensions-configuration`
 - Serialization: `dotnet-skills:serialization`
