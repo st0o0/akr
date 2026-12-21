@@ -114,3 +114,23 @@ Central package management, `TreatWarningsAsErrors`, `.editorconfig` and Slopwat
 - Versions only in `src/Directory.Packages.props`.
 - Target framework: net10.0.
 - **Slopwatch** runs as a PostToolUse hook on every edit (zero tolerance for new slop).
+
+### NuGet version-band policy
+
+Microsoft.Extensions.* and System.* packages follow runtime-band versioning.
+Always match the package major.minor band to the project's TFM:
+
+- **net10.0 → 10.0.x packages only** (e.g. Microsoft.Extensions.DependencyInjection 10.0.16)
+- **net11.0 → 11.0.x packages** (or drop the PackageReference entirely — 9 Extensions
+  packages moved into the shared framework in .NET 11)
+
+Do not upgrade Microsoft.Extensions.* or System.* packages to 11.0.x while the project
+targets net10.0, even if the package ships a net10.0 build. Mixing bands causes:
+
+- CS1705 assembly version conflicts (11.0 assemblies override the ASP.NET Core shared framework)
+- NU1605 downgrade warnings when transitive dependencies still reference 10.0.x
+
+ASP.NET Core and EF Core packages are always TFM-locked (11.x = net11.0-only).
+
+When Renovate proposes a cross-band bump, decline it and pin to the current band's
+latest patch. Upgrade the band only together with the TFM.
