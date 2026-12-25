@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.2](https://github.com/st0o0/akr/compare/v0.1.1...v0.1.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** pin TimeProvider.Testing to 10.x band and document version-band policy ([5b99567](https://github.com/st0o0/akr/commit/5b995670caff1328572315cb798fefa18aa25ec7))
+
+
+### Documentation
+
+* document the Terp.Akka exception and drop unused test tooling ([ae96fc0](https://github.com/st0o0/akr/commit/ae96fc02950a357c84af8f6703856bdd36a5acbb))
+
+
+### Refactoring
+
+* model kinds as enums, split mcp setup and drop the IL2104 suppression ([ef0245f](https://github.com/st0o0/akr/commit/ef0245f542e3f9d784051e0c67c65a710a3a0b63))
+
 ## [0.1.1](https://github.com/st0o0/akr/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
