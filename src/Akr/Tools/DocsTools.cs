@@ -24,11 +24,12 @@ public sealed class DocsTools
     [McpServerTool(Name = "docs_search"), Description("Search Akka.NET documentation for a topic or question. Returns relevant excerpts from official Akka.NET docs.")]
     public async Task<string> SearchDocsAsync(
         [Description("Search query (e.g. 'cluster sharding', 'ask pattern', 'persistence')")] string query,
+        [Description("Optional category filter (e.g. 'persistence', 'clustering', 'streams', 'actors', 'hosting', 'discovery')")] string? category = null,
         CancellationToken cancellationToken = default)
     {
         await EnsureDocsIndexAsync(cancellationToken);
 
-        var results = _docsIndex.Search(query);
+        var results = _docsIndex.Search(query, category: category);
         if (results.Count == 0)
         {
             return $"No documentation found for '{query}'.";
@@ -126,7 +127,8 @@ public sealed class DocsTools
                 RelativePath: relativePath,
                 FileName: fileName,
                 Directory: directory,
-                Content: content));
+                Content: content,
+                RepoRoot: mainRoot));
         }
 
         _docsIndex.AddEntries(entries);
